@@ -4,101 +4,178 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { defaultContent, type Content } from "../data/content";
 
 const STORAGE_KEY = "seven.content.v1";
+const API_PASSWORD_KEY = "seven.admin.pw";
 
+/* ------------------------------------------------------------------ *
+ *  Backend auth (module-scoped so any helper can reach the API)
+ * ------------------------------------------------------------------ */
+let apiPassword = "";
+/** Store the admin password so later saves can talk to the backend. */
+export function setAuth(password: string) {
+  apiPassword = password;
+  try {
+    sessionStorage.setItem(API_PASSWORD_KEY, password);
+  } catch {
+    /* noop */
+  }
+}
+export function getAuth() {
+  return apiPassword;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Content merge + storage helpers
+ * ------------------------------------------------------------------ */
+function mergeContent(remote: Partial<Content> | undefined): Content {
+  if (!remote) return defaultContent;
+  return {
+    ...defaultContent,
+    ...remote,
+    chapters: { ...defaultContent.chapters, ...(remote.chapters ?? {}) },
+    letter: { ...defaultContent.letter, ...(remote.letter ?? {}) },
+    cinema: { ...defaultContent.cinema, ...(remote.cinema ?? {}) },
+  };
+}
+
+async function fetchWithAuth(path: string, init: RequestInit = {}) {
+  const headers: Record<string, string> = {
+    ...(init.headers as Record<string, string> | undefined),
+  };
+  if (apiPassword) headers["Authorization"] = `Bearer ${apiPassword}`;
+  return fetch(path, { ...init, headers, cache: "no-store" });
+}
+
+function loadLocal(): Content | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return mergeContent(JSON.parse(raw) as Partial<Content>);
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Settings context
+ * ------------------------------------------------------------------ */
 interface SettingsCtx {
   content: Content;
   /** merge a partial patch (top-level sections) and persist */
   update: (patch: Partial<Content>) => void;
   reset: () => void;
   savedAt: number | null;
+  /** false until we've attempted to load (avoids a flash of old data) */
+  ready: boolean;
+  /** true when the backend accepted our content — saves are shared */
+  online: boolean;
 }
 
 const Ctx = createContext<SettingsCtx | null>(null);
 
-function load(): Content {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultContent;
-    const saved = JSON.parse(raw) as Partial<Content>;
-    return {
-      ...defaultContent,
-      ...saved,
-      chapters: { ...defaultContent.chapters, ...(saved.chapters ?? {}) },
-      letter: { ...defaultContent.letter, ...(saved.letter ?? {}) },
-      cinema: { ...defaultContent.cinema, ...(saved.cinema ?? {}) },
-    };
-  } catch {
-    return defaultContent;
-  }
-}
-
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<Content>(load);
+  const [content, setContent] = useState<Content>(defaultContent);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
+  const [online, setOnline] = useState(false);
+  const contentRef = useRef<Content>(content);
 
-  /* A published baseline can live at /content.json (export it from the
-     admin panel and drop it in public/). Local edits still win. */
+  /* restore any session password so the backend keeps working after reload */
   useEffect(() => {
-    let cancelled = false;
-    let hasLocal = false;
     try {
-      hasLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+      const pw = sessionStorage.getItem(API_PASSWORD_KEY);
+      if (pw) apiPassword = pw;
     } catch {
-      hasLocal = false;
+      /* noop */
     }
-    if (hasLocal) return;
-    fetch("content.json", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((remote) => {
-        if (cancelled || !remote) return;
-        setContent({
-          ...defaultContent,
-          ...remote,
-          chapters: { ...defaultContent.chapters, ...(remote.chapters ?? {}) },
-          letter: { ...defaultContent.letter, ...(remote.letter ?? {}) },
-          cinema: { ...defaultContent.cinema, ...(remote.cinema ?? {}) },
-        });
-      })
-      .catch(() => {
-        /* no published file — use the defaults */
-      });
+  }, []);
+
+  /* load: prefer the shared backend, fall back to this browser */
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const r = await fetchWithAuth("/api/content");
+        if (r.ok) {
+          const data = (await r.json()) as {
+            content?: Partial<Content>;
+            backend?: string;
+          };
+          if (active) {
+            const merged = mergeContent(data.content);
+            contentRef.current = merged;
+            setContent(merged);
+            setOnline(data.backend === "supabase");
+          }
+          return;
+        }
+      } catch {
+        /* backend unreachable — use local storage */
+      }
+      const local = loadLocal();
+      if (active && local) {
+        contentRef.current = local;
+        setContent(local);
+      }
+    })().finally(() => {
+      if (active) setReady(true);
+    });
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, []);
 
-  const update = useCallback((patch: Partial<Content>) => {
-    setContent((prev) => {
-      const next = { ...prev, ...patch };
+  const persist = useCallback(async (next: Content) => {
+    if (!apiPassword) return;
+    try {
+      await fetchWithAuth("/api/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: next }),
+      });
+    } catch {
+      /* offline / unauthed — local copy stands */
+    }
+  }, []);
+
+  const update = useCallback(
+    (patch: Partial<Content>) => {
+      const next = { ...contentRef.current, ...patch };
+      contentRef.current = next; // keep the ref synchronous so rapid edits don't clobber
+      setContent(next);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
         /* storage full — keep in-memory copy */
       }
-      return next;
-    });
-    setSavedAt(Date.now());
-  }, []);
+      setSavedAt(Date.now());
+      void persist(next);
+    },
+    [persist]
+  );
 
   const reset = useCallback(() => {
+    const next = defaultContent;
+    contentRef.current = next;
+    setContent(next);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
       /* noop */
     }
-    setContent(defaultContent);
     setSavedAt(Date.now());
-  }, []);
+    void persist(next);
+  }, [persist]);
 
   const value = useMemo(
-    () => ({ content, update, reset, savedAt }),
-    [content, update, reset, savedAt]
+    () => ({ content, update, reset, savedAt, ready, online }),
+    [content, update, reset, savedAt, ready, online]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -110,7 +187,9 @@ export function useSettings(): SettingsCtx {
   return ctx;
 }
 
-/* ---------- image helpers for the admin panel ---------- */
+/* ------------------------------------------------------------------ *
+ *  Image / audio helpers for the admin panel
+ * ------------------------------------------------------------------ */
 
 /** Read a file, downscale to max 1100px and return a JPEG data URL. */
 export function fileToDataUrl(file: File, maxSize = 1100): Promise<string> {
@@ -146,6 +225,36 @@ export function audioFileToDataUrl(file: File): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+/**
+ * Upload an image or audio file. When a backend is available and authed the
+ * file is stored on disk and we return a URL; otherwise we fall back to a
+ * local data URL so the panel still works in pure dev mode.
+ */
+export async function uploadFile(file: File): Promise<string> {
+  const isAudio = file.type.startsWith("audio");
+  const dataUrl = isAudio
+    ? await audioFileToDataUrl(file)
+    : await fileToDataUrl(file);
+
+  if (!apiPassword) return dataUrl;
+
+  try {
+    const [head, b64] = dataUrl.split(",");
+    const mime = (head.match(/data:([^;]+);/) || [])[1] || file.type;
+    const r = await fetchWithAuth("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mime, data: b64, name: file.name }),
+    });
+    if (!r.ok) throw new Error("upload failed");
+    const j = (await r.json()) as { url?: string };
+    if (!j.url) throw new Error("no url returned");
+    return j.url;
+  } catch {
+    return dataUrl; // graceful fallback to a local data URL
+  }
 }
 
 /** Tiny helper: flash "saved" timestamp text. */
