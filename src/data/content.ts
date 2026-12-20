@@ -77,11 +77,11 @@ const px = (id: number, w = 940) =>
 export const defaultContent: Content = {
   /* A YouTube link works as background music (audio only, hidden player).
      TikTok links cannot be played directly — use an mp3/m4a URL or upload. */
-  musicUrl: "https://www.youtube.com/watch?v=8wMCQ0q-WpI",
-  musicTitle: "Congratulations — piano",
+  musicUrl: "https://www.youtube.com/watch?v=9hIi-VPoYbs",
+  musicTitle: "our song",
 
   /* optional chapters — switch them on in the admin panel */
-  chapters: { littleThings: false, cinema: false },
+  chapters: { littleThings: true, cinema: false },
 
   /* ---------------- Chapter 01 — The Archive ---------------- */
   photographs: [
@@ -162,15 +162,19 @@ export const defaultContent: Content = {
 
   /* ---------------- The Letter ---------------- */
   letter: {
-    greeting: "hey,",
-    paragraphs: ["This page is still blank.", "The letter will live here."],
-    signoff: "",
+    greeting: "hey Asya,",
+    paragraphs: [
+      "I made this because I kept losing the little things — the way a certain song comes on and you light up, the photos I never got around to printing, the dates I didn't want to forget.",
+      "Seven months isn't everything, but it's the part I have so far, and I wanted it in one place instead of scattered across my phone.",
+      "So this is us, slowly. Come back to it whenever you like.",
+    ],
+    signoff: "—",
   },
 
   /* ---------------- The Flower ---------------- */
-  flowerMessage: "grown from code.",
+  flowerMessage: "seven months, written down.",
 
   /* ---------------- About ---------------- */
   aboutText:
-    "Seven months, kept in one place — photographs, numbers, a few words. Made for one person.",
+    "Seven months with Asya, kept in one place — photographs, numbers, a few words. Made for one person.",
 };

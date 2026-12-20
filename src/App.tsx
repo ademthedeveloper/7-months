@@ -13,6 +13,7 @@ import CinemaDay from "./chapters/CinemaDay";
 import Letter from "./chapters/Letter";
 import Finale from "./chapters/Finale";
 import Admin from "./admin/Admin";
+import MusicControl from "./components/MusicControl";
 
 const THEME_BG: Record<string, string> = {
   dark: "#230C12",
@@ -115,6 +116,9 @@ function Experience() {
           </motion.main>
         </AnimatePresence>
       </ChapterNumContext.Provider>
+
+      {/* background music — starts on load and on the first tap (no button) */}
+      <MusicControl />
 
       <TopBar
         chapters={chapters}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Music, Pause } from "lucide-react";
 import { useSettings } from "../lib/settings";
 
 /* ---------------- source detection ---------------- */
@@ -49,11 +48,11 @@ function loadYouTube(): Promise<any> {
 }
 
 /**
- * Background music, user controlled.
- * Accepts a direct audio file URL or a YouTube link (audio only, hidden
- * player). TikTok links cannot be played directly.
+ * Background music that starts on its own: it attempts to play on load and,
+ * because browsers block sound before any interaction, also begins on the
+ * first tap / click / key anywhere on the page. No visible control is rendered.
  */
-export default function MusicControl({ light = false }: { light?: boolean }) {
+export default function MusicControl() {
   const { content } = useSettings();
   const url = content.musicUrl?.trim() ?? "";
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -95,8 +94,6 @@ export default function MusicControl({ light = false }: { light?: boolean }) {
     };
   }, [videoId]);
 
-  if (!playable) return null;
-
   const startYouTube = async () => {
     if (ytRef.current) {
       ytRef.current.playVideo();
@@ -133,8 +130,7 @@ export default function MusicControl({ light = false }: { light?: boolean }) {
             const YTState = window.YT?.PlayerState;
             if (!YTState) return;
             if (e.data === YTState.PLAYING) setPlaying(true);
-            if (e.data === YTState.PAUSED || e.data === YTState.ENDED)
-              setPlaying(false);
+            if (e.data === YTState.PAUSED || e.data === YTState.ENDED) setPlaying(false);
           },
           onError: () => {
             setBusy(false);
@@ -148,62 +144,38 @@ export default function MusicControl({ light = false }: { light?: boolean }) {
     }
   };
 
-  const toggle = async () => {
-    if (busy) return;
-    if (videoId) {
-      if (playing) {
-        ytRef.current?.pauseVideo?.();
-        setPlaying(false);
-      } else {
+  /* auto-start: on load, and on the first user interaction */
+  useEffect(() => {
+    if (!playable) return;
+    const play = async () => {
+      if (busy) return;
+      if (videoId) {
         await startYouTube();
+      } else {
+        const audio = audioRef.current;
+        if (!audio) return;
+        try {
+          await audio.play();
+          setPlaying(true);
+        } catch {
+          /* blocked until a gesture — the listener below will retry */
+        }
       }
-      return;
-    }
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.pause();
-      setPlaying(false);
-    } else {
-      try {
-        await audio.play();
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
-      }
-    }
-  };
+    };
 
-  const fg = light ? "text-burgundy" : "text-champagne";
+    play(); // may be blocked by the browser until interaction
+    const events = ["pointerdown", "keydown", "touchstart", "click"];
+    const onGesture = () => {
+      play();
+    };
+    events.forEach((e) => window.addEventListener(e, onGesture, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, onGesture));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playable, videoId]);
+
   return (
-    <button
-      onClick={toggle}
-      title={content.musicTitle || "Background music"}
-      aria-label={
-        playing ? "Pause background music" : "Play background music"
-      }
-      aria-pressed={playing}
-      className={`flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] ${fg} transition-opacity hover:opacity-60`}
-    >
-      {playing ? <Pause size={12} /> : <Music size={12} />}
-      <span className="hidden sm:inline">
-        {busy ? "LOADING" : playing ? "MUSIC ON" : "MUSIC"}
-      </span>
-      {playing && (
-        <span className="flex items-end gap-[2px]" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="w-[2px] bg-gold"
-              style={{
-                height: 8,
-                animation: `gold-breathe ${0.9 + i * 0.22}s ease-in-out infinite`,
-                animationDelay: `${i * 0.15}s`,
-              }}
-            />
-          ))}
-        </span>
-      )}
-    </button>
+    <span className="sr-only" aria-live="polite">
+      {playing ? "background music playing" : playable ? "background music ready" : "no background music set"}
+    </span>
   );
 }
