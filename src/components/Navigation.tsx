@@ -77,6 +77,13 @@ export function TopBar({ chapters, route, go, onMenu, onAbout }: NavProps) {
           </button>
           <MusicControl light={light} />
           <button
+            onClick={() => go("admin")}
+            aria-label="Open the admin panel"
+            className={`font-mono text-[10px] tracking-[0.3em] ${fgDim} transition-opacity hover:opacity-60`}
+          >
+            ADMIN.
+          </button>
+          <button
             onClick={onMenu}
             className={`font-mono text-[10px] tracking-[0.3em] ${fg} transition-opacity hover:opacity-60`}
           >

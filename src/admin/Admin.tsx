@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import {
   useSettings,
-  fileToDataUrl,
-  audioFileToDataUrl,
+  uploadFile,
+  setAuth,
   useSavedFlash,
 } from "../lib/settings";
 import { youTubeId, isTikTok, isAudioSource } from "../components/MusicControl";
@@ -194,7 +194,7 @@ function Toggle({
 /* ---------------- the panel ---------------- */
 
 export default function Admin({ go }: { go: (id: string) => void }) {
-  const { content, update, reset, savedAt } = useSettings();
+  const { content, update, reset, savedAt, online } = useSettings();
   const saved = useSavedFlash(savedAt);
   const [authed, setAuthed] = useState(() => {
     try {
@@ -218,6 +218,7 @@ export default function Admin({ go }: { go: (id: string) => void }) {
       } catch {
         /* noop */
       }
+      setAuth(pw);
       setAuthed(true);
       setError(false);
     } else {
@@ -228,7 +229,7 @@ export default function Admin({ go }: { go: (id: string) => void }) {
   const applyImage = async (apply: (url: string) => void, file: File) => {
     setBusy(true);
     try {
-      apply(await fileToDataUrl(file));
+      apply(await uploadFile(file));
     } finally {
       setBusy(false);
     }
@@ -332,6 +333,9 @@ export default function Admin({ go }: { go: (id: string) => void }) {
               SEVEN<span className="text-gold">.</span> — Admin
             </h1>
             <p className="font-mono text-[8px] tracking-[0.3em] text-champagne/45">
+              <span className={online ? "text-gold/80" : "text-champagne/40"}>
+                {online ? "● LIVE" : "○ LOCAL"}
+              </span>{" "}
               {saved ? "SAVED ✓" : busy ? "WORKING…" : "CHANGES SAVE AS YOU TYPE"}
             </p>
           </div>
@@ -405,7 +409,7 @@ export default function Admin({ go }: { go: (id: string) => void }) {
                       if (!f) return;
                       setBusy(true);
                       try {
-                        update({ musicUrl: await audioFileToDataUrl(f) });
+                        update({ musicUrl: await uploadFile(f) });
                       } finally {
                         setBusy(false);
                       }
@@ -774,10 +778,9 @@ export default function Admin({ go }: { go: (id: string) => void }) {
                 PUBLISHING
               </h2>
               <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.1em] text-champagne/45">
-                Changes are saved in this browser. To make them permanent for
-                everyone, export the file below and place it at{" "}
-                <span className="text-champagne">public/content.json</span> before
-                publishing — or send it to whoever builds the site.
+                {online
+                  ? "Your changes are saved to the site and show for everyone who visits. Export a backup whenever you like."
+                  : "You're editing in this browser only — the site backend isn't reachable. Export below to keep a backup, or run the site with `npm run start` so changes are saved for everyone."}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
