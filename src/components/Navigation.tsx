@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
-import MusicControl from "./MusicControl";
 import type { Content } from "../data/content";
 
 export interface ChapterMeta {
@@ -71,17 +70,9 @@ export function TopBar({ chapters, route, go, onMenu, onAbout }: NavProps) {
         <nav className="flex items-center gap-5 sm:gap-7" aria-label="Primary">
           <button
             onClick={onAbout}
-            className={`font-mono text-[10px] tracking-[0.3em] ${fg} transition-opacity hover:opacity-60`}
-          >
-            ABOUT.
-          </button>
-          <MusicControl light={light} />
-          <button
-            onClick={() => go("admin")}
-            aria-label="Open the admin panel"
             className={`font-mono text-[10px] tracking-[0.3em] ${fgDim} transition-opacity hover:opacity-60`}
           >
-            ADMIN.
+            ABOUT.
           </button>
           <button
             onClick={onMenu}
@@ -116,7 +107,7 @@ export function BottomBar({ chapters, route, go }: NavProps) {
               aria-label={`Previous chapter: ${chapters[idx - 1].title}`}
               className={`group flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] ${fg} transition-opacity hover:opacity-60`}
             >
-              <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />{" "}
               PREV
             </button>
           )}
@@ -143,7 +134,7 @@ export function BottomBar({ chapters, route, go }: NavProps) {
               aria-label="Replay the experience from the cover"
               className={`group flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] ${fg} transition-opacity hover:opacity-60`}
             >
-              <RotateCcw size={12} className="transition-transform duration-500 group-hover:-rotate-180" />
+              <RotateCcw size={12} className="transition-transform duration-500 group-hover:-rotate-180" />{" "}
               REPLAY
             </button>
           ) : (
