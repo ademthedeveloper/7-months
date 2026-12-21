@@ -86,89 +86,88 @@ export const defaultContent: Content = {
   /* ---------------- Chapter 01 — The Archive ---------------- */
   photographs: [
     {
-      id: "p1", src: px(30271474), caption: "plate 01", date: "", aspect: "4 / 5",
+      id: "p1", src: px(30271474), caption: "a moment to keep", date: "A little memory", aspect: "4 / 5",
       x: 4, y: 5, w: 15, rotate: -4, z: 2,
       mx: 3, my: 1, mw: 34, mrotate: -4,
     },
     {
-      id: "p2", src: px(6317946), caption: "plate 02", date: "", aspect: "4 / 3",
+      id: "p2", src: px(6317946), caption: "side by side", date: "A little memory", aspect: "4 / 3",
       x: 26, y: 3, w: 24, rotate: 2, z: 1,
       mx: 46, my: 3, mw: 50, mrotate: 2,
     },
     {
-      id: "p3", src: px(40161920), caption: "plate 03", date: "", aspect: "4 / 5",
+      id: "p3", src: px(40161920), caption: "one of my favorites", date: "A little memory", aspect: "4 / 5",
       x: 64, y: 7, w: 14, rotate: 3, z: 3,
       mx: 5, my: 32, mw: 32, mrotate: 3,
     },
     {
-      id: "p4", src: px(5177803), caption: "plate 04", date: "", aspect: "4 / 3",
+      id: "p4", src: px(5177803), caption: "just us", date: "A little memory", aspect: "4 / 3",
       x: 10, y: 38, w: 22, rotate: -2, z: 4,
       mx: 48, my: 35, mw: 48, mrotate: -2,
     },
     {
-      id: "p5", src: px(17461285), caption: "plate 05", date: "", aspect: "4 / 5",
+      id: "p5", src: px(17461285), caption: "the best kind of day", date: "A little memory", aspect: "4 / 5",
       x: 40, y: 34, w: 15, rotate: 5, z: 2,
       mx: 3, my: 62, mw: 34, mrotate: 5,
     },
     {
-      id: "p6", src: px(5910735), caption: "plate 06", date: "", aspect: "4 / 5",
+      id: "p6", src: px(5910735), caption: "a little piece of us", date: "A little memory", aspect: "4 / 5",
       x: 72, y: 40, w: 14, rotate: -3, z: 5,
       mx: 46, my: 65, mw: 36, mrotate: -3,
     },
     {
-      id: "p7", src: px(30794941), caption: "plate 07", date: "", aspect: "4 / 3",
+      id: "p7", src: px(30794941), caption: "another favorite", date: "A little memory", aspect: "4 / 3",
       x: 22, y: 66, w: 24, rotate: 1.5, z: 3,
       mx: 5, my: 94, mw: 50, mrotate: 1.5,
     },
     {
-      id: "p8", src: px(20479940), caption: "plate 08", date: "", aspect: "4 / 5",
+      id: "p8", src: px(20479940), caption: "always worth remembering", date: "A little memory", aspect: "4 / 5",
       x: 56, y: 62, w: 15, rotate: -5, z: 4,
       mx: 50, my: 98, mw: 36, mrotate: -5,
     },
   ],
 
-  /* ---------------- Chapter 02 — Seven Chapters ----------------
-     captions, dates and messages are blank on purpose: write them
-     yourself in the admin panel. Nothing here is invented.        */
+  /* ---------------- Chapter 02 — Seven Chapters ---------------- */
   memories: [
-    { id: "m1", num: "01", title: "Month One", date: "", caption: "", message: "", src: px(30871573), aspect: "4 / 5" },
-    { id: "m2", num: "02", title: "Month Two", date: "", caption: "", message: "", src: px(20479952), aspect: "4 / 5" },
-    { id: "m3", num: "03", title: "Month Three", date: "", caption: "", message: "", src: px(11381917), aspect: "4 / 5" },
-    { id: "m4", num: "04", title: "Month Four", date: "", caption: "", message: "", src: px(33247309), aspect: "4 / 5" },
-    { id: "m5", num: "05", title: "Month Five", date: "", caption: "", message: "", src: px(8231103), aspect: "4 / 3" },
-    { id: "m6", num: "06", title: "Month Six", date: "", caption: "", message: "", src: px(32745237), aspect: "4 / 5" },
-    { id: "m7", num: "07", title: "Month Seven", date: "", caption: "", message: "", src: px(27205393), aspect: "4 / 5" },
+    { id: "m1", num: "01", title: "Month One", date: "Our beginning", caption: "The start of something lovely", message: "The first chapter of us, and the beginning of so many little things to love.", src: px(30871573), aspect: "4 / 5" },
+    { id: "m2", num: "02", title: "Month Two", date: "Growing closer", caption: "More reasons to smile", message: "Every message, laugh, and shared moment made being together feel a little more special.", src: px(20479952), aspect: "4 / 5" },
+    { id: "m3", num: "03", title: "Month Three", date: "Finding our rhythm", caption: "The little things add up", message: "Somewhere along the way, your voice, your smile, and all your random things became my favorites.", src: px(11381917), aspect: "4 / 5" },
+    { id: "m4", num: "04", title: "Month Four", date: "More memories", caption: "A favorite kind of feeling", message: "I love how ordinary moments feel special when they are shared with you.", src: px(33247309), aspect: "4 / 5" },
+    { id: "m5", num: "05", title: "Month Five", date: "Closer still", caption: "Time well spent", message: "Each day gives me another reason to be grateful for the little world we share.", src: px(8231103), aspect: "4 / 3" },
+    { id: "m6", num: "06", title: "Month Six", date: "Half a year of us", caption: "Still choosing you", message: "Six months in, and I still get butterflies thinking about you and everything we have ahead.", src: px(32745237), aspect: "4 / 5" },
+    { id: "m7", num: "07", title: "Month Seven", date: "Here we are", caption: "My favorite person", message: "Seven months later, I would choose you all over again without thinking twice. Happy seven months, my love.", src: px(27205393), aspect: "4 / 5" },
   ],
 
   /* ---------------- Chapter — Cinema Day (optional) ---------------- */
   cinema: {
-    title: "CINEMA DAY",
-    date: "",
-    film: "",
+    title: "A NIGHT TO REMEMBER",
+    date: "A date night together",
+    film: "Our favorite story",
     seat: "F · 07",
     ticketNo: "007",
-    description: "",
+    description: "The best part of the evening was getting to share it with you.",
     src: px(8272138),
   },
 
   /* ---------------- Chapter — Little Things (optional) ---------------- */
   littleThings: [
-    { id: "lt1", phrase: "kangalim piramitim", meaning: "", note: "" },
-    { id: "lt2", phrase: "the nickname", meaning: "", note: "" },
-    { id: "lt3", phrase: "the phrase we use", meaning: "", note: "" },
-    { id: "lt4", phrase: "the song", meaning: "", note: "" },
-    { id: "lt5", phrase: "the look", meaning: "", note: "" },
+    { id: "lt1", phrase: "kangalim piramitim", meaning: "A little phrase that feels like ours.", note: "Some words become special just because they belong to us." },
+    { id: "lt2", phrase: "Your voice", meaning: "One of my favorite sounds.", note: "Even a little hello can make my day better." },
+    { id: "lt3", phrase: "Your smile", meaning: "The kind of thing that gives me butterflies.", note: "I hope I get to see it a million more times." },
+    { id: "lt4", phrase: "Your messages", meaning: "A little piece of you in the middle of my day.", note: "I love seeing your name pop up on my screen." },
+    { id: "lt5", phrase: "The random things you say", meaning: "Unexpected, completely you, and always a favorite.", note: "I hope you never stop making me laugh." },
   ],
 
   /* ---------------- The Letter ---------------- */
   letter: {
-    greeting: "hey Asya,",
+    greeting: "To my favorite person,",
     paragraphs: [
-      "I made this because I kept losing the little things — the way a certain song comes on and you light up, the photos I never got around to printing, the dates I didn't want to forget.",
-      "Seven months isn't everything, but it's the part I have so far, and I wanted it in one place instead of scattered across my phone.",
-      "So this is us, slowly. Come back to it whenever you like.",
+      "I dont even know where to start because how am i supposed to fit 7 months of feelings into one little letter",
+      "But here we are 7 months later and i still get butterflies because of you. its the little things that make me realize how much you mean to me. your messages your voice your smile and even the random things you say. somehow everything about you has become my favorite.",
+      "Sometimes i wish i could pause time whenever im with you because i never want those moments to end. I hope you know that no matter how many days pass or how much things change i will always find a reason to choose you again.",
+      "And if i had to do these 7 months all over again i would still choose you without thinking twice.",
     ],
-    signoff: "—",
+    signoff: "happy 7 months my lovee. here's to us and everything thats still waiting for us ❤️",
   },
 
   /* ---------------- The Flower ---------------- */
