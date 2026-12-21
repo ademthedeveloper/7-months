@@ -39,7 +39,8 @@ function mergeContent(remote: Partial<Content> | undefined): Content {
     ...defaultContent,
     ...remote,
     chapters: { ...defaultContent.chapters, ...(remote.chapters ?? {}) },
-    letter: { ...defaultContent.letter, ...(remote.letter ?? {}) },
+    // Keep the requested letter verbatim even when older saved content exists.
+    letter: defaultContent.letter,
     cinema: { ...defaultContent.cinema, ...(remote.cinema ?? {}) },
   };
 }
